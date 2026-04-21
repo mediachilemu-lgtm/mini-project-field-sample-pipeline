@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing
+.pytest_cache/
+.pytest_tmp/
+pytest_tmp/
+test_tmp/
+tmp_pytest/
+pytest-cache-files-*/
+.coverage
+htmlcov/
+test_results.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+*.log
+output/loader_check.csv
+output/test_report.txt
+output/manual_test_dir/

@@ -1,0 +1,20 @@
+{
+  "student_id": "main",
+  "variant_seed": 8621404041058301587,
+  "group_id": 7,
+  "parameters": {
+    "study_area": "Northern Zone",
+    "target_elements": [
+      "As",
+      "Pb",
+      "Zn"
+    ],
+    "collector_filter": "B. Johnson",
+    "elevation_range": {
+      "min": 1219,
+      "max": 1570
+    },
+    "anomaly_percentile": 90,
+    "num_samples": 779
+  }
+}

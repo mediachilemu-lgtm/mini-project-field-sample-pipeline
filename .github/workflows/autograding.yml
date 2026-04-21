@@ -1,0 +1,150 @@
+name: Autograding Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate Variant Config
+        run: |
+          python - <<'PY'
+          import importlib.util
+          import json
+          import os
+
+          spec = importlib.util.spec_from_file_location("get_variant", "scripts/get_variant.py")
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+
+          variant = module.get_my_variant()
+          with open(".variant_config.json", "w", encoding="utf-8") as f:
+              json.dump(variant, f, indent=2)
+
+          print(
+              "Generated variant for {student} (group {group}) in {repo}".format(
+                  student=variant.get("student_id", "unknown"),
+                  group=variant.get("group_id"),
+                  repo=os.environ.get("GITHUB_REPOSITORY", "local"),
+              )
+          )
+          PY
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-cov pandas matplotlib numpy scipy
+          pip install -e . 2>/dev/null || true
+
+      - name: Run visible tests
+        id: visible-tests
+        run: |
+          pytest tests/visible/ -v --tb=short 2>&1 | tee visible_results.txt
+          echo "visible_exit_code=${PIPESTATUS[0]}" >> $GITHUB_OUTPUT
+
+      - name: Check for analysis report
+        id: check-report
+        run: |
+          if [ -f "analysis_report.md" ]; then
+            echo "report_exists=true" >> $GITHUB_OUTPUT
+            # Check minimum word count (expect substantial analysis)
+            word_count=$(wc -w < analysis_report.md)
+            if [ $word_count -lt 500 ]; then
+              echo "WARNING: Analysis report appears too short ($word_count words). Expected at least 500 words."
+            else
+              echo "Analysis report found with $word_count words."
+            fi
+          else
+            echo "report_exists=false" >> $GITHUB_OUTPUT
+            echo "WARNING: analysis_report.md not found. This is required for full credit."
+          fi
+
+      - name: Check for generated outputs
+        run: |
+          echo "Checking for required output files..."
+          required_outputs=("output/summary_statistics.csv" "output/anomalies.csv" "output/analysis_plot.png")
+          missing=0
+          for output in "${required_outputs[@]}"; do
+            if [ -f "$output" ]; then
+              echo "  [OK] $output"
+            else
+              echo "  [MISSING] $output"
+              missing=$((missing + 1))
+            fi
+          done
+          if [ $missing -gt 0 ]; then
+            echo "WARNING: $missing required output file(s) missing. Run your pipeline to generate them."
+          fi
+
+      - name: Calculate grade
+        run: |
+          echo "========================================="
+          echo "MINI-PROJECT GRADING SUMMARY"
+          echo "========================================="
+
+          visible_exit="${{ steps.visible-tests.outputs.visible_exit_code }}"
+          report_exists="${{ steps.check-report.outputs.report_exists }}"
+
+          # Visible tests: 40%
+          if [ "$visible_exit" = "0" ]; then
+            echo "Visible Tests (40%): PASS"
+            visible_score=40
+          else
+            echo "Visible Tests (40%): FAIL"
+            visible_score=0
+          fi
+
+          # Hidden tests: 35% — graded by instructor after deadline
+          echo "Hidden Tests (35%): Graded after deadline (not run in student CI)"
+          hidden_score=0
+
+          # Report exists: 10% (content quality graded manually)
+          if [ "$report_exists" = "true" ]; then
+            echo "Analysis Report (10% automated + manual review): SUBMITTED"
+            report_score=10
+          else
+            echo "Analysis Report (10% + manual): NOT SUBMITTED"
+            report_score=0
+          fi
+
+          # Code quality/style: 15% (graded manually)
+          echo "Code Quality (15%): Graded manually"
+
+          total=$((visible_score + report_score))
+          echo "========================================="
+          echo "AUTOMATED SCORE: $total/50"
+          echo "INSTRUCTOR REVIEW: +50 (hidden tests 35% + code quality 15%)"
+          echo "========================================="
+
+          # Fail the workflow if visible tests fail
+          if [ "$visible_exit" != "0" ]; then
+            exit 1
+          fi
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            visible_results.txt
+            output/
+          retention-days: 30

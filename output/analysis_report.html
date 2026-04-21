@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Field Sample Analysis Report</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; line-height: 1.5; }
+    pre { background: #f4f4f4; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Field Sample Analysis Report</h1>
+  <pre>Field Sample Analysis Report
+==============================
+Student ID: main
+Study Area: Northern Zone
+Target Elements: As, Pb, Zn
+Collector Filter: B. Johnson
+Elevation Range: {'min': 1219, 'max': 1570}
+Anomaly Percentile: 90
+Requested Sample Count: 779
+
+Descriptive Statistics
+----------------------
+              As_ppm      Pb_ppm      Zn_ppm
+count      14.000000   14.000000   14.000000
+mean       39.507143  123.600000  180.600000
+std        34.646866   58.496338   69.790103
+min         9.100000   22.100000   86.400000
+max       148.300000  197.900000  299.800000
+skew        2.678440   -0.514834    0.405796
+kurtosis    8.231065   -1.084986   -0.911324
+p25        22.450000   75.650000  125.850000
+p50        28.350000  144.700000  171.450000
+p75        41.350000  161.975000  227.375000
+p90        61.370000  189.360000  277.850000
+p95        94.155000  196.600000  297.915000
+cv_pct     87.697726   47.327134   38.643468
+
+Anomaly Summary
+---------------
+Detected anomaly rows: 6
+Anomalies by element: {'Zn_ppm': 2, 'Pb_ppm': 2, 'As_ppm': 2}
+
+Significant Correlations
+------------------------
+No significant correlations exceeded the reporting threshold.</pre>
+  <h2>Generated Figures</h2>
+  <ul><li>C:\Users\dalyc\Downloads\mini-project-field-sample-pipeline-mediachilemu-lgtm-main\mini-project-field-sample-pipeline-mediachilemu-lgtm-main\output\element_histograms.png</li><li>C:\Users\dalyc\Downloads\mini-project-field-sample-pipeline-mediachilemu-lgtm-main\mini-project-field-sample-pipeline-mediachilemu-lgtm-main\output\As_ppm_spatial.png</li><li>C:\Users\dalyc\Downloads\mini-project-field-sample-pipeline-mediachilemu-lgtm-main\mini-project-field-sample-pipeline-mediachilemu-lgtm-main\output\As_ppm_anomalies.png</li></ul>
+</body>
+</html>
